@@ -42,7 +42,7 @@
   ],
   "scripts": {
     "build": "node scripts/build-standalone.mjs",
-    "test": "node scripts/build-standalone.mjs && node --test test/*.test.mjs",
+    "test": "node scripts/build-standalone.mjs && node test/sos.test.mjs",
     "sos": "node lib/rescue/dsh-sos.mjs",
     "prepack": "node scripts/build-standalone.mjs"
   },

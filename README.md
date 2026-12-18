@@ -18,6 +18,11 @@
   - 遇到疑难崩溃时，可一键拉起低占用急救 Agent（默认自动读取本地 DeepSeek Key 或环境变量，也支持手动填写任意 OpenAI 兼容模型；发送前会对本机路径、API Key/密钥及崩溃日志中常见的对话内容字段做脱敏过滤，且不会主动读取或上传 `sessions/` 历史会话文件；但崩溃日志本身仍可能夹带少量运行时上下文片段，敏感场景建议先查阅脱敏日志后再开启 AI 分析），给出通俗中文根因分析与白名单安全修复按钮。
 - **安全可回滚**：所有修复操作执行前都会强制自动创建 `pre-repair` 快照，绝不删除历史 `sessions/` 数据，随时可一键回滚。
 
+## 平台支持与测试状态
+
+- **Windows**：已实机完整验证（DSH Desktop + CLI + 离线双击 `DSH-SOS.bat`）。
+- **macOS / Linux**：核心功能已通过自动化测试，但暂未在真实 DSH macOS/Linux 客户端上实机验证（Beta），欢迎用户试用并提 Issue 反馈路径或脚本问题。
+
 ## 安装方式
 
 ### 方式一：通过 DSH CLI / Profile 挂载本地版
@@ -69,3 +74,9 @@ node dsh-sos.mjs --rollback
     autoExportToWorkspace: true
     workspaceFolderName: dsh-sos
 ```
+
+## 开发与致谢
+
+- **作者 / 维护者**：[TTAN-SANN](https://github.com/TTAN-SANN)
+- **AI 辅助开发**：本项目在需求设计、代码实现、安全加固与测试编写过程中由 **Antigravity**（Google DeepMind AI 编程助手）辅助开发。
+- 开源协议：[MIT License](./LICENSE)
