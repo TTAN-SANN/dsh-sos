@@ -1,5 +1,11 @@
 <div align="center">
 
+<img src="./docs/images/banner.jpg" alt="DSH SOS — Offline Rescue & Diagnostics for DeepSeek Harness" width="880" />
+
+<br />
+
+**简体中文** · [English](./README.en.md)
+
 # 🆘 DSH SOS (`dsh-sos`)
 
 **DeepSeek Harness (DSH) 零依赖离线急救中心 & 平时健康护航插件**
