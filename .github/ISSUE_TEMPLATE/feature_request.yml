@@ -1,0 +1,26 @@
+name: 💡 功能建议
+description: 提议新的 DSH 故障排查规则、修复动作或体验优化
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你遇到了什么 DSH 痛点？
+      description: 描述具体的 DSH 故障场景或使用不便
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 你期望 DSH SOS 如何处理？
+      description: 描述理想的检测规则、修复方式或界面交互
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息（可选）
+      description: 相关错误日志特征、DSH 版本或参考方案

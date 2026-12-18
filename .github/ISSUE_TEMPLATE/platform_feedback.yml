@@ -1,0 +1,48 @@
+name: 🍎🐧 macOS / Linux 实机适配反馈（Beta）
+description: 反馈 macOS / Linux 真实 DSH 客户端的路径识别、dsh-sos.sh 启动脚本或桌面端兼容情况
+title: "[macOS/Linux]: "
+labels: ["platform-beta"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        DSH SOS 的核心逻辑已通过 macOS / Linux 自动化测试，但仍需真实客户端环境反馈来完善路径与脚本适配，非常感谢你的实测！
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: 平台
+      options:
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Ubuntu / Debian
+        - Arch / Fedora / 其他 Linux
+    validations:
+      required: true
+
+  - type: input
+    id: dsh_install
+    attributes:
+      label: DSH 安装方式与路径结构（脱敏）
+      placeholder: "例如：/Applications/DeepSeek Harness.app 或全局 npm dsh CLI"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: result
+    attributes:
+      label: 实测结果
+      options:
+        - ✅ 完全正常可用
+        - ⚠️ 部分功能正常（如路径探测或浏览器打开有小问题）
+        - ❌ 无法启动或报错
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: 详细反馈与脱敏输出
+      description: 贴出 `./dsh-sos.sh --diagnose` 的脱敏输出或遇到的问题即可
+    validations:
+      required: true
