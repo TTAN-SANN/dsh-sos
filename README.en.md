@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./docs/images/banner.jpg" alt="DSH SOS — Offline Rescue & Diagnostics for DeepSeek Harness" width="880" />
+<img src="https://raw.githubusercontent.com/TTAN-SANN/dsh-sos/main/docs/images/banner.jpg" alt="DSH SOS — Offline Rescue & Diagnostics for DeepSeek Harness" width="880" />
 
 <br />
 
@@ -11,6 +11,7 @@
 **Zero-Dependency Offline Rescue Center & Health Guardian Plugin for DeepSeek Harness (DSH)**
 
 [![Version](https://img.shields.io/badge/version-v0.5.0-10b981?style=flat-square)](https://github.com/TTAN-SANN/dsh-sos/releases)
+[![npm](https://img.shields.io/npm/v/dsh-sos?color=10b981&style=flat-square)](https://www.npmjs.com/package/dsh-sos)
 [![CI](https://github.com/TTAN-SANN/dsh-sos/actions/workflows/ci.yml/badge.svg)](https://github.com/TTAN-SANN/dsh-sos/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%3E%3D18.18.0-339933?style=flat-square)](https://nodejs.org/)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-059669?style=flat-square)](#)
@@ -21,7 +22,7 @@ No need for DSH to be running. Zero external dependencies. Double-click to open 
 
 <br />
 
-<img src="./docs/images/dashboard.jpg" alt="DSH SOS Visual Offline Rescue Dashboard Screenshot" width="880" />
+<img src="https://raw.githubusercontent.com/TTAN-SANN/dsh-sos/main/docs/images/dashboard.jpg" alt="DSH SOS Visual Offline Rescue Dashboard Screenshot" width="880" />
 
 </div>
 
@@ -76,13 +77,23 @@ When DSH **cannot launch at all**, you don't need to install any npm packages:
 
 Download `dsh-sos-v0.5.0.zip` from [GitHub Releases](https://github.com/TTAN-SANN/dsh-sos/releases), extract it anywhere, and double-click `DSH-SOS.bat` (or run `./dsh-sos.sh` on macOS / Linux). You can also share the folder directly with friends whose DSH won't open.
 
-### Option 2: Mount as a DSH Guardian Plugin
+Or launch directly with `npx` if Node.js is already installed:
 
-1. Clone or extract this repository locally:
+```bash
+npx dsh-sos
+```
+
+### Option 2: Install from npm as a DSH Guardian Plugin
+
+Add `"dsh-sos": "^0.5.0"` to `dependencies` and `"dsh-sos"` to `dsh.profile.bundles` in `~/.dsh/profiles/desktop/package.json` (Windows: `C:\Users\<username>\.dsh\profiles\desktop\package.json`), run `pnpm install`, and restart DSH.
+
+### Option 3: Local Development Mount
+
+1. Clone this repository locally:
    ```bash
    git clone https://github.com/TTAN-SANN/dsh-sos.git
    ```
-2. Add `dsh-sos` to `dependencies` in `~/.dsh/profiles/desktop/package.json` (on Windows: `C:\Users\<username>\.dsh\profiles\desktop\package.json`):
+2. Add a `link:` dependency in your profile's `package.json`:
    ```json
    "dependencies": {
      "dsh-sos": "link:<your-clone-path>/dsh-sos"

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./docs/images/banner.jpg" alt="DSH SOS — Offline Rescue & Diagnostics for DeepSeek Harness" width="880" />
+<img src="https://raw.githubusercontent.com/TTAN-SANN/dsh-sos/main/docs/images/banner.jpg" alt="DSH SOS — Offline Rescue & Diagnostics for DeepSeek Harness" width="880" />
 
 <br />
 
@@ -11,6 +11,7 @@
 **DeepSeek Harness (DSH) 零依赖离线急救中心 & 平时健康护航插件**
 
 [![Version](https://img.shields.io/badge/version-v0.5.0-10b981?style=flat-square)](https://github.com/TTAN-SANN/dsh-sos/releases)
+[![npm](https://img.shields.io/npm/v/dsh-sos?color=10b981&style=flat-square)](https://www.npmjs.com/package/dsh-sos)
 [![CI](https://github.com/TTAN-SANN/dsh-sos/actions/workflows/ci.yml/badge.svg)](https://github.com/TTAN-SANN/dsh-sos/actions/workflows/ci.yml)
 [![Node](https://img.shields.io/badge/node-%3E%3D18.18.0-339933?style=flat-square)](https://nodejs.org/)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-059669?style=flat-square)](#)
@@ -21,7 +22,7 @@
 
 <br />
 
-<img src="./docs/images/dashboard.jpg" alt="DSH SOS 可视化离线急救中心截图" width="880" />
+<img src="https://raw.githubusercontent.com/TTAN-SANN/dsh-sos/main/docs/images/dashboard.jpg" alt="DSH SOS 可视化离线急救中心截图" width="880" />
 
 </div>
 
@@ -76,13 +77,23 @@
 
 从 [GitHub Releases](https://github.com/TTAN-SANN/dsh-sos/releases) 下载 `dsh-sos-v0.5.0.zip` 解压到任意位置，双击 `DSH-SOS.bat`（macOS / Linux 运行 `./dsh-sos.sh`）即可使用，也可以直接发给遇到故障的朋友救急。
 
-### 方式二：挂载为 DSH 平时护航插件
+如果系统已装 Node.js，也可以直接通过 `npx` 一行启动：
 
-1. 克隆或解压本仓库到本机目录：
+```bash
+npx dsh-sos
+```
+
+### 方式二：通过 npm 安装为 DSH 平时护航插件
+
+在 `C:\Users\<用户名>\.dsh\profiles\desktop\package.json`（macOS/Linux 为 `~/.dsh/profiles/desktop/package.json`）的 `dependencies` 中加入 `"dsh-sos": "^0.5.0"`，在 `dsh.profile.bundles` 中加入 `"dsh-sos"`，执行 `pnpm install` 后重启 DSH 即可。
+
+### 方式三：本地开发版挂载
+
+1. 克隆本仓库到本机目录：
    ```bash
    git clone https://github.com/TTAN-SANN/dsh-sos.git
    ```
-2. 在 `C:\Users\<用户名>\.dsh\profiles\desktop\package.json`（macOS/Linux 为 `~/.dsh/profiles/desktop/package.json`）的 `dependencies` 中加入：
+2. 在 Profile 的 `package.json` 中使用 `link:` 指向本地目录：
    ```json
    "dependencies": {
      "dsh-sos": "link:<你的克隆路径>/dsh-sos"
