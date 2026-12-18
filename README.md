@@ -31,11 +31,11 @@
 
 ```json
 "dependencies": {
-  "dsh-sos": "link:D:/new/03-创作与知识库/项目/dsh项目/dsh-sos"
+  "dsh-sos": "link:<你的克隆路径>/dsh-sos"
 }
 ```
 
-（若你克隆或存放于其他目录，将上述 `link:` 路径替换为实际目录即可。）
+（将 `<你的克隆路径>/dsh-sos` 替换为你本机实际克隆或解压的目录，例如 Windows `link:C:/path/to/dsh-sos`，macOS / Linux `link:/path/to/dsh-sos`。）
 
 并在 `dsh.profile.bundles` 中添加 `"dsh-sos"`。
 

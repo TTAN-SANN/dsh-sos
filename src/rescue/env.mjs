@@ -515,6 +515,110 @@ export function readSosLog(dshHome, maxLines = 200) {
   return { ok: true, content: maskSensitive(tail, dshHome), path: maskSensitive(logPath, dshHome) };
 }
 
+const __migratedDshHomes = new Set();
+
+/**
+ * One-time, copy-only migration from legacy `$DSH_HOME/dsh-doctor/` to `$DSH_HOME/dsh-sos/`.
+ * Never deletes or modifies anything inside the legacy `dsh-doctor/` directory.
+ */
+export function migrateLegacyDoctorData(dshHome) {
+  try {
+    if (!dshHome || !fileExists(dshHome)) return { migrated: false };
+    const resolvedHome = path.resolve(dshHome);
+    if (__migratedDshHomes.has(resolvedHome)) return { migrated: false, cached: true };
+
+    const legacyDir = path.join(resolvedHome, 'dsh-doctor');
+    const newDir = path.join(resolvedHome, 'dsh-sos');
+    const markerPath = path.join(newDir, '.migrated-from-dsh-doctor');
+
+    if (fileExists(markerPath)) {
+      __migratedDshHomes.add(resolvedHome);
+      return { migrated: false, alreadyMigrated: true };
+    }
+    if (!fileExists(legacyDir)) {
+      return { migrated: false, noLegacy: true };
+    }
+
+    fs.mkdirSync(newDir, { recursive: true });
+    let copiedSnapshots = 0;
+    let mergedQuarantine = 0;
+    let copiedBisect = false;
+    let copiedLog = false;
+
+    // 1. Copy snapshots (skip any snapshot ID already present in dsh-sos/snapshots)
+    const legacySnaps = path.join(legacyDir, 'snapshots');
+    const newSnaps = path.join(newDir, 'snapshots');
+    if (fileExists(legacySnaps)) {
+      fs.mkdirSync(newSnaps, { recursive: true });
+      for (const entry of fs.readdirSync(legacySnaps, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+        const src = path.join(legacySnaps, entry.name);
+        const dest = path.join(newSnaps, entry.name);
+        if (fileExists(dest)) continue;
+        try {
+          fs.cpSync(src, dest, { recursive: true, errorOnExist: false });
+          copiedSnapshots++;
+        } catch { /* ignore individual copy error */ }
+      }
+    }
+
+    // 2. Merge quarantine.json (existing entries in dsh-sos take precedence)
+    const legacyQPath = path.join(legacyDir, 'quarantine.json');
+    const newQPath = path.join(newDir, 'quarantine.json');
+    if (fileExists(legacyQPath)) {
+      const legacyQ = readJsonSafe(legacyQPath);
+      if (legacyQ.ok && legacyQ.data?.items && typeof legacyQ.data.items === 'object') {
+        const curQ = fileExists(newQPath) ? readJsonSafe(newQPath) : { ok: false };
+        const curItems = curQ.ok && curQ.data?.items && typeof curQ.data.items === 'object'
+          ? curQ.data.items
+          : {};
+        const mergedItems = { ...legacyQ.data.items, ...curItems };
+        mergedQuarantine = Object.keys(mergedItems).length - Object.keys(curItems).length;
+        if (mergedQuarantine > 0 || !fileExists(newQPath)) {
+          writeFileAtomic(newQPath, JSON.stringify({ items: mergedItems }, null, 2) + '\n');
+        }
+      }
+    }
+
+    // 3. Copy bisect.json if none exists yet in dsh-sos
+    const legacyBisect = path.join(legacyDir, 'bisect.json');
+    const newBisect = path.join(newDir, 'bisect.json');
+    if (fileExists(legacyBisect) && !fileExists(newBisect)) {
+      try {
+        fs.copyFileSync(legacyBisect, newBisect);
+        copiedBisect = true;
+      } catch { /* ignore */ }
+    }
+
+    // 4. Copy doctor.log as initial sos.log if sos.log does not exist yet
+    const legacyLog = path.join(legacyDir, 'doctor.log');
+    const newLog = path.join(newDir, 'sos.log');
+    if (fileExists(legacyLog) && !fileExists(newLog)) {
+      try {
+        fs.copyFileSync(legacyLog, newLog);
+        copiedLog = true;
+      } catch { /* ignore */ }
+    }
+
+    const summary = {
+      migratedAt: new Date().toISOString(),
+      copiedSnapshots,
+      mergedQuarantine,
+      copiedBisect,
+      copiedLog,
+    };
+    writeFileAtomic(markerPath, JSON.stringify(summary, null, 2) + '\n');
+    __migratedDshHomes.add(resolvedHome);
+
+    if (copiedSnapshots > 0 || mergedQuarantine > 0 || copiedBisect || copiedLog) {
+      appendSosLog(resolvedHome, 'INFO', 'migrate:from-dsh-doctor', summary);
+    }
+    return { migrated: true, ...summary };
+  } catch {
+    return { migrated: false };
+  }
+}
+
 export function redactDeep(value, dshHome) {
   if (typeof value === 'string') return maskSensitive(value, dshHome);
   if (Array.isArray(value)) return value.map((item) => redactDeep(item, dshHome));
@@ -535,6 +639,7 @@ export function redactDeep(value, dshHome) {
 export function detectEnvironment(options = {}) {
   const isolated = Boolean(options.isolated);
   const dshHome = resolveDshHomePath(options.dshHome);
+  migrateLegacyDoctorData(dshHome);
   const desktopDataDir = options.desktopDataDir
     || (isolated ? path.join(dshHome, '_desktop_data') : (getDesktopDataDirs().find((d) => fileExists(d)) || getDesktopDataDirs()[0]));
   const logsDir = path.join(desktopDataDir, 'logs');

@@ -7,6 +7,7 @@ import {
   statSafe,
   isValidProfileName,
   isPathInsideDir,
+  migrateLegacyDoctorData,
   readTextSafe,
   readJsonSafe,
   writeFileAtomic,
@@ -76,6 +77,7 @@ function writeQuarantine(dshHome, data) {
 }
 
 export function listQuarantinedPlugins(dshHome) {
+  migrateLegacyDoctorData(dshHome);
   const q = readQuarantine(dshHome);
   return Object.values(q.items || {});
 }

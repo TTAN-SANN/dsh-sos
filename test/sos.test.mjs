@@ -18,6 +18,7 @@ import {
   runDiagnostics,
   executeRepair,
   executeRepairStream,
+  listQuarantinedPlugins,
   parsePnpmProgressLine,
   getBisectState,
   startPluginBisect,
@@ -29,6 +30,7 @@ import {
   maskSensitive,
   redactCrashLogContent,
   readSosLog,
+  migrateLegacyDoctorData,
   startWebServer,
 } from '../lib/rescue/dsh-sos.mjs';
 import { exportRescueKitToDir, syncRescueKits } from '../lib/index.js';
@@ -801,6 +803,87 @@ test('executeRepair logs all failure branches to sos.log and redactCrashLogConte
     assert.equal(redacted.includes('请不要泄露我的银行卡号'), false, 'prompt scrubbed');
     assert.equal(redacted.includes('私人对话回复内容'), false, 'long content scrubbed');
     assert.equal(redacted.includes('秘密聊天记录'), false, 'messages array scrubbed');
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('migrates legacy dsh-doctor snapshots/quarantine (copy-only) and retires legacy workspace dsh-rescue scripts safely', () => {
+  const { root, wsDir } = createTempDshHome();
+  try {
+    // Seed legacy $DSH_HOME/dsh-doctor/ data
+    const legacyDir = path.join(root, 'dsh-doctor');
+    const snapId = '2026-12-17T10-00-00-000Z-known-good';
+    const legacySnapDir = path.join(legacyDir, 'snapshots', snapId);
+    fs.mkdirSync(path.join(legacySnapDir, 'files', 'storages'), { recursive: true });
+    fs.writeFileSync(
+      path.join(legacySnapDir, 'manifest.json'),
+      JSON.stringify({
+        id: snapId,
+        kind: 'known-good',
+        createdAt: '2026-12-17T10:00:00.000Z',
+        createdAtMs: 1797501600000,
+        profile: 'desktop',
+        files: { 'storages/workspace.json': { sha256: 'abc', size: 10 } },
+      }, null, 2),
+    );
+    fs.writeFileSync(
+      path.join(legacySnapDir, 'files', 'storages', 'workspace.json'),
+      JSON.stringify({ unit: { name: 'workspace', version: 2 }, global: { workspaceIds: ['legacy-ws'] }, tables: { workspaces: {} } }),
+    );
+    fs.writeFileSync(
+      path.join(legacyDir, 'quarantine.json'),
+      JSON.stringify({
+        items: {
+          'old-quarantined-plugin': {
+            pluginName: 'old-quarantined-plugin',
+            profile: 'desktop',
+            quarantinedAt: '2026-12-17T10:00:00.000Z',
+          },
+        },
+      }, null, 2),
+    );
+    fs.writeFileSync(path.join(legacyDir, 'doctor.log'), '[2026-12-17T10:00:00.000Z] [INFO] legacy-entry\n', 'utf8');
+
+    // Trigger automatic migration via listSnapshots
+    const snaps = listSnapshots(root);
+    assert.equal(snaps.length, 1);
+    assert.equal(snaps[0].id, snapId);
+
+    const quarantined = listQuarantinedPlugins(root);
+    assert.equal(quarantined.some((q) => q.pluginName === 'old-quarantined-plugin'), true);
+
+    const logRes = readSosLog(root, 100);
+    assert.equal(logRes.content.includes('legacy-entry'), true);
+    assert.equal(logRes.content.includes('migrate:from-dsh-doctor'), true);
+
+    // Legacy dsh-doctor/ files MUST remain untouched (copy-only)
+    assert.equal(fs.existsSync(path.join(legacyDir, 'quarantine.json')), true);
+    assert.equal(fs.existsSync(path.join(legacySnapDir, 'manifest.json')), true);
+    assert.equal(fs.existsSync(path.join(legacyDir, 'doctor.log')), true);
+
+    // Subsequent calls are idempotent
+    const second = migrateLegacyDoctorData(root);
+    assert.equal(second.migrated, false);
+
+    // Seed legacy workspace dsh-rescue/ folder with old scripts + a user note
+    const legacyWsKit = path.join(wsDir, 'dsh-rescue');
+    fs.mkdirSync(legacyWsKit, { recursive: true });
+    fs.writeFileSync(path.join(legacyWsKit, 'dsh-doctor.mjs'), '// old v0.4\n');
+    fs.writeFileSync(path.join(legacyWsKit, 'DSH诊断.bat'), '@echo off\n');
+    fs.writeFileSync(path.join(legacyWsKit, 'dsh-rescue.sh'), '#!/usr/bin/env bash\n');
+    fs.writeFileSync(path.join(legacyWsKit, '使用说明.txt'), 'old guide\n');
+    fs.writeFileSync(path.join(legacyWsKit, 'my-notes.txt'), 'keep my personal file\n');
+
+    const syncRes = syncRescueKits(root);
+    assert.equal(syncRes.some((r) => r.retiredLegacy && r.retiredLegacy.removed.includes('dsh-doctor.mjs')), true);
+    assert.equal(fs.existsSync(path.join(wsDir, 'dsh-sos', 'dsh-sos.mjs')), true);
+    assert.equal(fs.existsSync(path.join(wsDir, 'dsh-sos', 'DSH-SOS.bat')), true);
+    assert.equal(fs.existsSync(path.join(legacyWsKit, 'dsh-doctor.mjs')), false, 'old vulnerable script must be removed');
+    assert.equal(fs.existsSync(path.join(legacyWsKit, 'DSH诊断.bat')), false, 'old bat launcher must be removed');
+    assert.equal(fs.existsSync(path.join(legacyWsKit, 'dsh-rescue.sh')), false, 'old sh launcher must be removed');
+    assert.equal(fs.existsSync(path.join(legacyWsKit, '已迁移到_dsh-sos.txt')), true, 'migration notice must be written');
+    assert.equal(fs.existsSync(path.join(legacyWsKit, 'my-notes.txt')), true, 'unrelated user files must be preserved');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

@@ -441,7 +441,7 @@ function renderConvDetail() {
           + (lt.time ? `<span>· ${esc(fmtTime(lt.time))}</span>` : '')
           + `<span class="pill info">${s.source === 'full-session-log' ? '完整原日志' : '缓存摘要'}</span>`
           + (s.zstdSupported === false && s.source !== 'full-session-log'
-              ? '<span class="pill warning" title="Node 22.15+ 原生支持 zstd 解压">当前 Node 不支持 zstd，请用 DSH诊断.bat 查看完整原文</span>'
+              ? '<span class="pill warning" title="Node 22.15+ 原生支持 zstd 解压">当前 Node 不支持 zstd，请用 DSH-SOS.bat 查看完整原文</span>'
               : '')
         + '</div>'
       + '</div>'

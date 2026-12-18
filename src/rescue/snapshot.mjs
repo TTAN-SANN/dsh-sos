@@ -4,6 +4,7 @@ import {
   sha256,
   fileExists,
   isValidProfileName,
+  migrateLegacyDoctorData,
   readTextSafe,
   readJsonSafe,
   writeFileAtomic,
@@ -60,6 +61,7 @@ function collectStorageFiles(dshHome) {
 }
 
 export function listSnapshots(dshHome) {
+  migrateLegacyDoctorData(dshHome);
   const root = getSnapshotsRoot(dshHome);
   if (!fileExists(root)) return [];
   const items = [];
