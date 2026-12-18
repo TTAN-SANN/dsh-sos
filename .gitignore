@@ -1,0 +1,19 @@
+# Dependencies & caches
+node_modules/
+.pnpm-store/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Local build / release archives (tracked externally in releases/)
+*.tgz
+*.zip
+.tmp/
+tmp/

@@ -1,0 +1,5 @@
+# dsh-sos bundle patch
+# 极简宿主侧挂载：不强依赖任何易变的 Web/UI 内部服务，确保跨 DSH 版本高兼容性。
+- insert:
+    - id: dsh-sos
+      name: dsh-sos

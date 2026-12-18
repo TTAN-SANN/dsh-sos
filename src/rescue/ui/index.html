@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSH SOS · 离线急救中心</title>
+  <style>
+/*__INLINE_STYLE__*/
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">🩺</div>
+        <div>
+          <h1>DSH SOS · 离线急救中心</h1>
+          <div class="sub" id="envMeta">正在加载本地环境信息...</div>
+        </div>
+      </div>
+      <div class="controls">
+        <select id="profileSelect" title="选择 Profile"></select>
+        <button class="primary" id="btnScan">🔍 重新全面体检</button>
+        <button id="btnDryRun">🧪 干跑配置校验</button>
+        <button id="btnCopyReport">📋 复制脱敏报告</button>
+      </div>
+    </header>
+
+    <div class="stats" id="statsRow"></div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="diag">🩺 体检与一键修复</button>
+      <button class="tab" data-tab="sessions">💬 对话管理</button>
+      <button class="tab" data-tab="agent">🤖 轻量 AI 深度诊断</button>
+      <button class="tab" data-tab="plugins">🧩 插件隔离管理</button>
+      <button class="tab" data-tab="snapshots">🕒 快照与一键回滚</button>
+      <button class="tab" data-tab="logs">📄 运行与崩溃日志</button>
+    </div>
+
+    <div id="liveRepairHost" style="display:none;"></div>
+
+    <section class="panel active" id="tab-diag"></section>
+
+    <section class="panel" id="tab-sessions">
+      <div id="convListView">
+        <div class="conv-toolbar">
+          <div class="conv-filters">
+            <input id="convSearch" style="min-width:210px;" placeholder="🔍 搜索标题 / 标签 / 提问 / 输出..." />
+            <select id="convStatus" title="按状态筛选">
+              <option value="all">全部状态</option>
+              <option value="active">🟢 活跃工作区</option>
+              <option value="archived">📦 已归档</option>
+              <option value="unindexed">🟠 未挂载（孤儿会话）</option>
+            </select>
+            <select id="convTag" title="按内容标签筛选">
+              <option value="all">🏷️ 全部标签</option>
+              <option value="角色扮演">🎭 角色扮演</option>
+              <option value="项目">🛠️ 项目</option>
+              <option value="检索查询">🔍 检索查询</option>
+              <option value="学习">📚 学习</option>
+              <option value="创作">🎨 创作</option>
+              <option value="运维">⚙️ 运维</option>
+              <option value="聊天">💬 聊天</option>
+            </select>
+            <select id="convSort" title="排序方式">
+              <option value="recent">🕒 最新优先</option>
+              <option value="score-asc">📉 分数从低到高（优先清理过长）</option>
+              <option value="score-desc">📈 分数从高到低</option>
+              <option value="turns-desc">🔁 轮数最多</option>
+            </select>
+            <label class="muted" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+              <input type="checkbox" id="convSubagents" /> 显示后台子任务
+            </label>
+          </div>
+          <div class="conv-filters">
+            <span class="pill info" id="convCounts">正在统计...</span>
+            <button class="primary" id="btnRefreshConv">🔄 刷新对话</button>
+          </div>
+        </div>
+        <div class="conv-batch-bar">
+          <div class="conv-filters">
+            <button id="btnConvSelectAll" data-action="conv-select-all">☑️ 全选当前列表</button>
+            <button class="danger" id="btnConvBatchDel" data-action="conv-batch-delete" disabled>🗑️ 批量删除所选 (0)</button>
+            <button id="btnConvCleanZero" data-action="conv-clean-zero" disabled>🧹 清理 0 轮空会话 (0)</button>
+          </div>
+          <div class="conv-filters">
+            <button id="btnToggleTrash" data-action="open-trash-view">♻️ 回收站 (0)</button>
+          </div>
+        </div>
+        <div class="conv-layout">
+          <div class="conv-list" id="convList">
+            <div class="card mint">正在加载本地对话列表...</div>
+          </div>
+          <div class="conv-detail" id="convDetail">
+            <div class="muted" style="text-align:center;padding:60px 16px;">
+              <div style="font-size:34px;margin-bottom:8px;">💬</div>
+              <div>点击左侧任意对话，即可查看该对话<strong>最新一轮的完整输出</strong></div>
+              <div style="margin-top:6px;font-size:12px;">即使 DSH 当前无法打开，也可以在这里直接浏览、复制或导出最新回复</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="convTrashPanel" style="display:none;"></div>
+    </section>
+
+    <section class="panel" id="tab-agent">
+      <div class="card mint">
+        <div class="row">
+          <div>
+            <strong style="color:var(--text-deep);">轻量急救 Agent（低占用 · 严格脱敏）</strong>
+            <div class="muted" id="credStatus">正在检查本地 API 凭证...</div>
+          </div>
+          <button class="primary" id="btnRunAgent">✨ 启动 AI 深度分析</button>
+        </div>
+        <div style="margin-top:12px;">
+          <textarea id="symptomInput" rows="2" style="width:100%;" placeholder="可选：补充描述你遇到的现象（例如：刚更新完官方版本就打不开 / 侧边栏记录突然全没了 / 装完某个插件卡白屏）"></textarea>
+        </div>
+        <details>
+          <summary>⚙️ 自定义模型接口（默认自动读取本地 DeepSeek Key，不填即可）</summary>
+          <div class="grid2" style="margin-top:10px;">
+            <input id="cfgBaseUrl" placeholder="Base URL (默认 https://api.deepseek.com/v1)" />
+            <input id="cfgModel" placeholder="Model (默认 deepseek-chat)" />
+            <input id="cfgApiKey" type="password" placeholder="API Key (留空则自动使用本地凭证)" />
+          </div>
+        </details>
+      </div>
+      <div id="agentOutput"></div>
+    </section>
+
+    <section class="panel" id="tab-plugins"></section>
+    <section class="panel" id="tab-snapshots"></section>
+    <section class="panel" id="tab-logs"></section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+const TOKEN = /*__CSRF_TOKEN__*/;
+/*__INLINE_SCRIPT__*/
+  </script>
+</body>
+</html>

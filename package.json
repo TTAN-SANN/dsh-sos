@@ -1,0 +1,57 @@
+{
+  "name": "dsh-sos",
+  "version": "0.5.0",
+  "description": "DSH SOS：高兼容性的 DSH 健康护航插件与独立离线急救工具——自动记录可用快照、工作区生成零依赖急救包、规则体检 + 轻量 AI Agent 深度分析、可视化网页/CLI 一键安全修复与回滚。",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-sos",
+    "deepseek-harness",
+    "sos",
+    "rescue",
+    "diagnostics",
+    "repair",
+    "recovery"
+  ],
+  "license": "MIT",
+  "author": "TTAN-SANN",
+  "homepage": "https://github.com/TTAN-SANN/dsh-sos#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TTAN-SANN/dsh-sos.git"
+  },
+  "bugs": {
+    "url": "https://github.com/TTAN-SANN/dsh-sos/issues"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "bin": {
+    "dsh-sos": "lib/rescue/dsh-sos.mjs"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./rescue": "./lib/rescue/dsh-sos.mjs",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build-standalone.mjs",
+    "test": "node scripts/build-standalone.mjs && node --test test/*.test.mjs",
+    "sos": "node lib/rescue/dsh-sos.mjs",
+    "prepack": "node scripts/build-standalone.mjs"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

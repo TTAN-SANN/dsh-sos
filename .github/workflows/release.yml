@@ -1,0 +1,50 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build & verify tests
+        run: npm test
+
+      - name: Package standalone rescue zip
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          STAGE="dist-sos"
+          ZIP_NAME="dsh-sos-${TAG}.zip"
+          rm -rf "$STAGE" "$ZIP_NAME"
+          node -e "import('./lib/index.js').then(m => { const r = m.exportRescueKitToDir('${STAGE}'); if (!r.ok) process.exit(1); console.log(JSON.stringify(r)); })"
+          (cd "$STAGE" && zip -r "../${ZIP_NAME}" .)
+          echo "ZIP_NAME=${ZIP_NAME}" >> "$GITHUB_ENV"
+
+      - name: Create or update GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP_NAME" --clobber
+          else
+            gh release create "$TAG" "$ZIP_NAME" \
+              --title "DSH SOS ${TAG}" \
+              --generate-notes
+          fi
